@@ -74,7 +74,6 @@
     font-family:'Fraunces',serif;font-weight:500;font-size:24px;
     letter-spacing:-.01em;line-height:1.15;margin-top:12px;
   }
-  h1 em{font-style:italic;color:var(--fg-2)}
   .right-col{display:flex;flex-direction:column;align-items:flex-end;gap:16px;max-width:360px}
   .controls{display:flex;align-items:center;gap:16px}
   .sync{display:flex;align-items:center;gap:7px}
@@ -82,7 +81,6 @@
   .sync .dot.ok{background:var(--ok)}
   .sync .txt{font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3)}
   .weekly .wr-body{font-size:12px;color:var(--fg-2);line-height:1.55;margin-top:8px}
-  .weekly b{color:var(--fg);font-weight:500}
 
   /* ---------- buttons + forms ---------- */
   .btn{
@@ -109,6 +107,9 @@
     font-family:'Geist Mono',monospace;font-size:9px;font-weight:500;
     letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);
   }
+  .field-row{display:flex;gap:8px}
+  .field-row .field{flex:1;margin-bottom:12px}
+  .ed-sep{border:none;border-top:1px solid var(--line);margin:4px 0 14px}
 
   /* ---------- unlock strip ---------- */
   .unlock{
@@ -131,8 +132,16 @@
   .hint{font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.06em;color:var(--fg-3);text-transform:uppercase;font-weight:400}
 
   /* ---------- orbit ---------- */
-  .orbit-panel{padding:12px 8px 8px;overflow:hidden}
+  .orbit-panel{padding:12px 8px 0;overflow:hidden}
   #orbit{width:100%;height:auto;display:block}
+  .orbit-edit{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    border-top:1px solid var(--line);padding:12px 16px 14px;
+  }
+  .orbit-edit[hidden]{display:none}
+  .add-node-form{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+  .add-node-form[hidden]{display:none}
+  .add-node-form input{width:auto;flex:1;min-width:120px}
   .ring{fill:none;stroke:var(--line);stroke-dasharray:2 8}
   .ring.r1{stroke:rgba(224,166,75,.4)}
   .node{cursor:pointer}
@@ -229,8 +238,10 @@
   .ed-row:last-of-type{border-bottom:none}
   .ed-row-top{display:flex;gap:6px;align-items:center}
   .ed-row-top .ed-name{flex:1;min-width:0}
-  .ed-row .ed-note{margin-bottom:0}
   .add-row{padding:12px 0 2px}
+
+  /* ---------- texts ---------- */
+  .texts{padding:18px 20px 18px}
 
   /* ---------- footer ---------- */
   footer{
@@ -238,7 +249,6 @@
     display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   }
   footer .f-item{font-size:11.5px;color:var(--fg-3);letter-spacing:.01em}
-  footer b{color:var(--fg-2);font-weight:500}
 
   @media (max-width:640px){
     body{padding:16px 16px 32px}
@@ -257,8 +267,8 @@
 
 <header class="top">
   <div>
-    <div class="label">Personal command center · Q1 sprint · Silverweb</div>
-    <h1>I keep <em>promises</em> to myself.</h1>
+    <div class="label" id="kicker"></div>
+    <h1 id="h1"></h1>
   </div>
   <div class="right-col">
     <div class="controls">
@@ -266,8 +276,8 @@
       <button class="btn" id="editBtn" aria-pressed="false">Edit</button>
     </div>
     <div class="weekly">
-      <div class="label">Weekly review · 30 min, same slot</div>
-      <div class="wr-body"><b>EQD pipeline</b> · <b>Silverweb follow-ups</b> · <b>body</b> · <b>one social touch</b> · next week’s one priority.</div>
+      <div class="label" id="weeklyLabel"></div>
+      <div class="wr-body" id="weeklyBody"></div>
     </div>
   </div>
 </header>
@@ -281,6 +291,21 @@
 <main class="grid">
   <section class="panel orbit-panel">
     <svg id="orbit" viewBox="0 0 1000 740" role="img" aria-label="North star orbit map: sprint, systems, and parked fronts"></svg>
+    <div class="orbit-edit" id="orbitEdit" hidden>
+      <button class="btn" id="addNodeBtn">Add node</button>
+      <span class="hint">Click a node to edit its card</span>
+      <div class="add-node-form" id="addNodeForm" hidden>
+        <input id="an-name" type="text" placeholder="Name" aria-label="Node name">
+        <input id="an-sub" type="text" placeholder="Label (optional)" aria-label="Node label">
+        <select id="an-ring" aria-label="Ring">
+          <option value="1">Sprint</option>
+          <option value="2">Systems</option>
+          <option value="3">Parked</option>
+        </select>
+        <button class="btn primary" id="an-create">Add</button>
+        <button class="btn" id="an-cancel">Cancel</button>
+      </div>
+    </div>
   </section>
 
   <aside style="display:flex;flex-direction:column;gap:16px">
@@ -308,12 +333,27 @@
       </div>
       <div class="rows" id="rows"></div>
     </section>
+
+    <section class="panel texts" id="textsPanel" hidden>
+      <div class="panel-head">
+        <div class="label">Page texts</div>
+        <div class="hint">Saves as you go</div>
+      </div>
+      <div style="margin-top:12px">
+        <div class="field"><span class="flabel">Statement</span><input id="tx-statement" type="text" aria-label="Statement"></div>
+        <div class="field"><span class="flabel">Kicker</span><input id="tx-kicker" type="text" aria-label="Kicker"></div>
+        <div class="field"><span class="flabel">Weekly review label</span><input id="tx-weekly-label" type="text" aria-label="Weekly review label"></div>
+        <div class="field"><span class="flabel">Weekly review text</span><textarea id="tx-weekly-body" rows="2" aria-label="Weekly review text"></textarea></div>
+        <div class="field"><span class="flabel">Footer left</span><input id="tx-footer-a" type="text" aria-label="Footer left"></div>
+        <div class="field"><span class="flabel">Footer right</span><input id="tx-footer-b" type="text" aria-label="Footer right"></div>
+      </div>
+    </section>
   </aside>
 </main>
 
 <footer>
-  <div class="f-item"><b>Rule of the quarter:</b> one sprint, systems for the rest, honest minimums for the parked.</div>
-  <div class="f-item">Synced across your devices · <b>ask Hermes to run the weekly review</b></div>
+  <div class="f-item" id="footerA"></div>
+  <div class="f-item" id="footerB"></div>
 </footer>
 
 </div>
@@ -321,10 +361,11 @@
 /* ================= helpers ================= */
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const KEY_STORE = 'northstar-key';
-const CACHE = 'northstar-cache-v3';
+const CACHE = 'northstar-cache-v4';
+const RING_LABELS = {1:'Sprint · 90 days', 2:'Systems · defaults', 3:'Parked · honest minimums'};
 
-let CONTENT = null;              // {details, nodes, pipe, toggles} from the server
-let state = { days:{}, pipe:{} }; // {days, pipe} from the server
+let CONTENT = null;              // {details, nodes, pipe, toggles, identity, page}
+let state = { days:{}, pipe:{} }; // {days, pipe}
 let editing = false;
 let selected = 'silverweb';
 let pendingRetry = null;
@@ -418,6 +459,7 @@ async function boot(){
   if(!CONTENT.details[selected]){
     selected = (CONTENT.nodes.find(n => n.ring === 1) || CONTENT.nodes[0] || {}).id;
   }
+  renderIdentity();
   renderOrbit();
   renderDetail();
   renderToday();
@@ -435,6 +477,68 @@ function renderBootError(){
   document.getElementById('toggles').innerHTML = '';
   document.getElementById('rows').innerHTML = '';
   document.getElementById('pips').innerHTML = '';
+}
+
+/* ================= identity + page texts ================= */
+function renderIdentity(){
+  const idn = CONTENT.identity || {};
+  const pg = CONTENT.page || {};
+  document.getElementById('kicker').textContent = pg.kicker || '';
+  document.getElementById('h1').textContent = idn.statement || '';
+  document.getElementById('weeklyLabel').textContent = pg.weeklyLabel || '';
+  document.getElementById('weeklyBody').textContent = pg.weeklyBody || '';
+  document.getElementById('footerA').textContent = pg.footerA || '';
+  document.getElementById('footerB').textContent = pg.footerB || '';
+  const c = Array.isArray(idn.center) ? idn.center : [];
+  ct.textContent = c[0] || '';
+  ct2.textContent = c[1] || '';
+  cs.textContent = idn.centerSub || '';
+}
+
+function renderTextsPanel(){
+  const idn = CONTENT.identity || {};
+  const pg = CONTENT.page || {};
+  const c = Array.isArray(idn.center) ? idn.center : [];
+  document.getElementById('tx-statement').value = idn.statement || '';
+  document.getElementById('tx-kicker').value = pg.kicker || '';
+  document.getElementById('tx-weekly-label').value = pg.weeklyLabel || '';
+  document.getElementById('tx-weekly-body').value = pg.weeklyBody || '';
+  document.getElementById('tx-footer-a').value = pg.footerA || '';
+  document.getElementById('tx-footer-b').value = pg.footerB || '';
+  document.getElementById('tx-statement').onchange = () => {
+    CONTENT.identity.statement = document.getElementById('tx-statement').value.trim();
+    CONTENT.identity.center = splitStatement(CONTENT.identity.statement);
+    saveCache(); pushContent(); renderIdentity();
+  };
+  document.getElementById('tx-kicker').onchange = () => {
+    CONTENT.page.kicker = document.getElementById('tx-kicker').value.trim();
+    saveCache(); pushContent(); renderIdentity();
+  };
+  document.getElementById('tx-weekly-label').onchange = () => {
+    CONTENT.page.weeklyLabel = document.getElementById('tx-weekly-label').value.trim();
+    saveCache(); pushContent(); renderIdentity();
+  };
+  document.getElementById('tx-weekly-body').onchange = () => {
+    CONTENT.page.weeklyBody = document.getElementById('tx-weekly-body').value.trim();
+    saveCache(); pushContent(); renderIdentity();
+  };
+  document.getElementById('tx-footer-a').onchange = () => {
+    CONTENT.page.footerA = document.getElementById('tx-footer-a').value.trim();
+    saveCache(); pushContent(); renderIdentity();
+  };
+  document.getElementById('tx-footer-b').onchange = () => {
+    CONTENT.page.footerB = document.getElementById('tx-footer-b').value.trim();
+    saveCache(); pushContent(); renderIdentity();
+  };
+}
+
+// Split a statement into the two center lines: last word drops to line two.
+function splitStatement(s){
+  const words = (s || '').split(/\s+/).filter(Boolean);
+  if(words.length < 4) return [s, ''];
+  const line1 = words.slice(0, words.length - 2).join(' ');
+  const line2 = words.slice(words.length - 2).join(' ');
+  return [line1, line2];
 }
 
 /* ================= orbit ================= */
@@ -461,9 +565,22 @@ svg.appendChild(el('path',{
   d:'M 500 348 L 504.5 366 L 513 370.5 L 504.5 375 L 500 393 L 495.5 375 L 487 370.5 L 495.5 366 Z',
   fill:'var(--accent)'
 }));
-const ct = el('text',{x:CX, y:426, class:'center-text'}); ct.textContent='I keep promises'; svg.appendChild(ct);
-const ct2 = el('text',{x:CX, y:447, class:'center-text'}); ct2.textContent='to myself.'; svg.appendChild(ct2);
-const cs = el('text',{x:CX, y:472, class:'center-sub'}); cs.textContent='the north star'; svg.appendChild(cs);
+const ct = el('text',{x:CX, y:426, class:'center-text'}); svg.appendChild(ct);
+const ct2 = el('text',{x:CX, y:447, class:'center-text'}); svg.appendChild(ct2);
+const cs = el('text',{x:CX, y:472, class:'center-sub'}); svg.appendChild(cs);
+
+// Largest empty gap on a ring — where a new node lands.
+function autoAngle(ring){
+  const angs = CONTENT.nodes.filter(n => n.ring === ring).map(n => n.angle).sort((a,b) => a-b);
+  if(!angs.length) return [-90, 30, 150][ring-1] || 90;
+  let bestGap = -1, best = angs[0];
+  for(let i = 0; i < angs.length; i++){
+    const a = angs[i];
+    const b = (i + 1 < angs.length) ? angs[i+1] : angs[0] + 360;
+    if(b - a > bestGap){ bestGap = b - a; best = a + (b - a) / 2; }
+  }
+  return Math.round(best);
+}
 
 function renderOrbit(){
   svg.querySelectorAll('g.node').forEach(n => n.remove());
@@ -471,7 +588,7 @@ function renderOrbit(){
     const r = R[n.ring], a = deg(n.angle);
     const x = CX + r*Math.cos(a), y = CY + r*Math.sin(a);
     const g = el('g',{class:'node' + (n.ring===3 ? ' parked' : ''), 'data-id':n.id, tabindex:0,
-      role:'button', 'aria-label':`${n.name} — ${n.sub}`, 'aria-pressed': selected===n.id});
+      role:'button', 'aria-label':`${n.name} — ${n.sub || ''}`, 'aria-pressed': selected===n.id});
     if(selected === n.id){
       g.appendChild(el('circle',{cx:x, cy:y, r:(n.ring===1?15:12), fill:'none', stroke:'var(--accent)', 'stroke-width':1.5}));
     }
@@ -487,7 +604,7 @@ function renderOrbit(){
     const anchor = cos > .3 ? 'start' : cos < -.3 ? 'end' : 'middle';
     const dy = sin < -.3 ? -12 : sin > .3 ? 20 : 4;
     const name = el('text',{x:lx, y:ly+dy, 'text-anchor':anchor, class:'nname'}); name.textContent = n.name;
-    const sub  = el('text',{x:lx, y:ly+dy+14, 'text-anchor':anchor, class:'nsub'}); sub.textContent = n.sub;
+    const sub  = el('text',{x:lx, y:ly+dy+14, 'text-anchor':anchor, class:'nsub'}); sub.textContent = n.sub || '';
     g.appendChild(name); g.appendChild(sub);
     g.addEventListener('click', () => { selected = n.id; renderOrbit(); renderDetail(); });
     g.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); selected = n.id; renderOrbit(); renderDetail(); }});
@@ -499,9 +616,24 @@ function renderOrbit(){
 function renderDetail(){
   if(!CONTENT) return;
   const d = CONTENT.details[selected];
+  const node = CONTENT.nodes.find(n => n.id === selected);
   const box = document.getElementById('detail');
 
-  if(editing && d){
+  if(!d){
+    box.innerHTML =
+      `<div class="label">${node ? esc(RING_LABELS[node.ring]) : ''}</div>
+       <h2>${node ? esc(node.name) : 'Nothing selected'}</h2>
+       <span class="next"><b>Empty state</b><span>${node ? 'This node has no card yet.' : 'Add a node from the orbit panel to begin.'}</span></span>
+       ${node ? '<button class="btn primary" id="mkcard">Create card</button>' : ''}`;
+    if(!node) return;
+    document.getElementById('mkcard').addEventListener('click', () => {
+      CONTENT.details[selected] = { ring: RING_LABELS[node.ring], title: node.name, next: '', bullets: [] };
+      saveCache(); pushContent(); renderDetail();
+    });
+    return;
+  }
+
+  if(editing){
     box.innerHTML =
       `<div class="label">${esc(d.ring)}</div>
        <div class="field" style="margin-top:12px"><span class="flabel">Title</span>
@@ -510,15 +642,66 @@ function renderDetail(){
          <textarea id="ed-next" rows="3">${esc(d.next)}</textarea></div>
        <div class="field"><span class="flabel">Bullets — one per line</span>
          <textarea id="ed-bullets" rows="5">${esc(d.bullets.join('\n'))}</textarea></div>
-       <button class="btn primary" id="ed-save">Save card</button>`;
-    document.getElementById('ed-save').addEventListener('click', () => {
+       ${node ? `
+       <hr class="ed-sep">
+       <div class="field"><span class="flabel">Node label on the map</span>
+         <input id="nd-name" type="text" value="${esc(node.name)}"></div>
+       <div class="field-row">
+         <div class="field"><span class="flabel">Node sublabel</span>
+           <input id="nd-sub" type="text" value="${esc(node.sub || '')}"></div>
+         <div class="field"><span class="flabel">Ring</span>
+           <select id="nd-ring">
+             <option value="1" ${node.ring===1?'selected':''}>Sprint</option>
+             <option value="2" ${node.ring===2?'selected':''}>Systems</option>
+             <option value="3" ${node.ring===3?'selected':''}>Parked</option>
+           </select></div>
+       </div>
+       <button class="btn danger" id="nd-remove">Remove node</button>` : ''}
+       <div class="hint" style="margin-top:12px">Changes save when you leave each field</div>`;
+
+    document.getElementById('ed-title').onchange = () => {
       d.title = document.getElementById('ed-title').value.trim() || d.title;
+      saveCache(); pushContent();
+    };
+    document.getElementById('ed-next').onchange = () => {
       d.next = document.getElementById('ed-next').value.trim();
+      saveCache(); pushContent();
+    };
+    document.getElementById('ed-bullets').onchange = () => {
       d.bullets = document.getElementById('ed-bullets').value.split('\n').map(s => s.trim()).filter(Boolean);
-      saveCache();
-      pushContent();
-      renderDetail();
-    });
+      saveCache(); pushContent();
+    };
+    if(node){
+      document.getElementById('nd-name').onchange = () => {
+        node.name = document.getElementById('nd-name').value.trim() || node.name;
+        saveCache(); pushContent(); renderOrbit();
+      };
+      document.getElementById('nd-sub').onchange = () => {
+        node.sub = document.getElementById('nd-sub').value.trim();
+        saveCache(); pushContent(); renderOrbit();
+      };
+      document.getElementById('nd-ring').onchange = () => {
+        node.ring = Number(document.getElementById('nd-ring').value);
+        node.angle = autoAngle(node.ring);
+        d.ring = RING_LABELS[node.ring];
+        saveCache(); pushContent(); renderOrbit(); renderDetail();
+      };
+      let armed = false;
+      const rm = document.getElementById('nd-remove');
+      rm.addEventListener('click', () => {
+        if(!armed){
+          armed = true;
+          rm.textContent = 'Confirm remove';
+          setTimeout(() => { armed = false; rm.textContent = 'Remove node'; }, 2500);
+          return;
+        }
+        CONTENT.nodes = CONTENT.nodes.filter(n => n.id !== selected);
+        delete CONTENT.details[selected];
+        selected = CONTENT.nodes[0] ? CONTENT.nodes[0].id : null;
+        saveCache(); pushContent();
+        renderOrbit(); renderDetail();
+      });
+    }
     return;
   }
 
@@ -538,20 +721,44 @@ function renderToday(){
 
   const wrap = document.getElementById('toggles');
   wrap.innerHTML = '';
-  const arr = dayArr(todayKey());
-  CONTENT.toggles.forEach((t,i) => {
-    const b = document.createElement('button');
-    b.className = 'tg'; b.type = 'button'; b.setAttribute('aria-pressed', arr[i]);
-    b.innerHTML = `<span class="box"></span><span><div class="t-name">${esc(t.name)}</div><div class="t-sub">${esc(t.sub)}</div></span>`;
-    b.addEventListener('click', () => {
-      const a = dayArr(todayKey()); a[i] = !a[i];
-      state.days[todayKey()] = a;
-      saveCache();
-      renderToday();
-      pushDay(todayKey(), a);
+
+  if(editing){
+    CONTENT.toggles.forEach((t,i) => {
+      const row = document.createElement('div');
+      row.className = 'ed-row';
+      row.innerHTML =
+        `<div class="ed-row-top">
+           <input class="ed-name" data-idx="${i}" type="text" value="${esc(t.name)}" aria-label="Non-negotiable ${i+1} name">
+           <input class="ed-note" data-idx="${i}" type="text" value="${esc(t.sub)}" aria-label="Non-negotiable ${i+1} detail">
+         </div>`;
+      wrap.appendChild(row);
     });
-    wrap.appendChild(b);
-  });
+    wrap.querySelectorAll('.ed-name').forEach(inp => inp.addEventListener('change', () => {
+      const t = CONTENT.toggles[Number(inp.dataset.idx)];
+      t.name = inp.value.trim() || t.name;
+      saveCache(); pushContent();
+    }));
+    wrap.querySelectorAll('.ed-note').forEach(inp => inp.addEventListener('change', () => {
+      const t = CONTENT.toggles[Number(inp.dataset.idx)];
+      t.sub = inp.value.trim();
+      saveCache(); pushContent();
+    }));
+  }else{
+    const arr = dayArr(todayKey());
+    CONTENT.toggles.forEach((t,i) => {
+      const b = document.createElement('button');
+      b.className = 'tg'; b.type = 'button'; b.setAttribute('aria-pressed', arr[i]);
+      b.innerHTML = `<span class="box"></span><span><div class="t-name">${esc(t.name)}</div><div class="t-sub">${esc(t.sub)}</div></span>`;
+      b.addEventListener('click', () => {
+        const a = dayArr(todayKey()); a[i] = !a[i];
+        state.days[todayKey()] = a;
+        saveCache();
+        renderToday();
+        pushDay(todayKey(), a);
+      });
+      wrap.appendChild(b);
+    });
+  }
 
   const s = scoreOf(todayKey());
   document.getElementById('dayScore').textContent = `${s} of 3`;
@@ -605,9 +812,7 @@ function renderPipeline(){
       const id = 'c' + Date.now();
       CONTENT.pipe.push({id, name:'New item', note:''});
       state.pipe[id] = 'waiting';
-      saveCache();
-      pushContent();
-      pushPipe();
+      saveCache(); pushContent(); pushPipe();
       renderPipeline();
     });
     rows.querySelectorAll('.ed-name').forEach(inp => inp.addEventListener('change', () => {
@@ -657,14 +862,48 @@ function renderPipeline(){
   });
 }
 
-/* ================= edit toggle ================= */
+/* ================= edit mode ================= */
 document.getElementById('editBtn').addEventListener('click', () => {
   editing = !editing;
   const btn = document.getElementById('editBtn');
   btn.textContent = editing ? 'Done' : 'Edit';
   btn.setAttribute('aria-pressed', editing);
+  document.getElementById('orbitEdit').hidden = !editing;
+  document.getElementById('textsPanel').hidden = !editing;
+  document.getElementById('addNodeForm').hidden = true;
+  if(editing) renderTextsPanel();
   renderDetail();
   renderPipeline();
+  renderToday();
+});
+
+/* ---------- add node ---------- */
+document.getElementById('addNodeBtn').addEventListener('click', () => {
+  const form = document.getElementById('addNodeForm');
+  form.hidden = !form.hidden;
+  if(!form.hidden){
+    document.getElementById('an-name').value = '';
+    document.getElementById('an-sub').value = '';
+    document.getElementById('an-ring').value = '2';
+    document.getElementById('an-name').focus();
+  }
+});
+document.getElementById('an-cancel').addEventListener('click', () => {
+  document.getElementById('addNodeForm').hidden = true;
+});
+document.getElementById('an-create').addEventListener('click', () => {
+  const name = document.getElementById('an-name').value.trim();
+  if(!name){ document.getElementById('an-name').focus(); return; }
+  const sub = document.getElementById('an-sub').value.trim();
+  const ring = Number(document.getElementById('an-ring').value);
+  const id = 'n' + Date.now();
+  CONTENT.nodes.push({ id, ring, angle: autoAngle(ring), name, sub });
+  CONTENT.details[id] = { ring: RING_LABELS[ring], title: name, next: '', bullets: [] };
+  selected = id;
+  saveCache(); pushContent();
+  document.getElementById('addNodeForm').hidden = true;
+  renderOrbit();
+  renderDetail();
 });
 
 boot();

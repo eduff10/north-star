@@ -110,5 +110,17 @@
     { "name": "Train", "sub": "workout or 30-min walk" },
     { "name": "Night stack", "sub": "floss · moisturize · retainer" },
     { "name": "One meaningful output", "sub": "EQD or Silverweb" }
-  ]
+  ],
+  "identity": {
+    "statement": "I keep promises to myself.",
+    "center": ["I keep promises", "to myself."],
+    "centerSub": "the north star"
+  },
+  "page": {
+    "kicker": "Personal command center · Q1 sprint · Silverweb",
+    "weeklyLabel": "Weekly review · 30 min, same slot",
+    "weeklyBody": "EQD pipeline · Silverweb follow-ups · body · one social touch · next week’s one priority.",
+    "footerA": "Rule of the quarter: one sprint, systems for the rest, honest minimums for the parked.",
+    "footerB": "Synced across your devices · ask Hermes to run the weekly review"
+  }
 }

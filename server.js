@@ -40,7 +40,13 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (req.method === 'GET' && p === '/api/state') return send(res, 200, readJson(STATE_FILE, DEFAULT_STATE));
-  if (req.method === 'GET' && p === '/api/content') return send(res, 200, readJson(CONTENT_FILE, {}));
+
+  // Merged with the seed so volumes written by older versions gain new
+  // top-level sections without losing any stored edits.
+  if (req.method === 'GET' && p === '/api/content') {
+    const seed = readJson(SEED_FILE, {});
+    return send(res, 200, { ...seed, ...readJson(CONTENT_FILE, seed) });
+  }
 
   let body = '';
   req.on('data', c => { body += c; if (body.length > 1e6) req.destroy(); });
@@ -79,8 +85,16 @@ const server = http.createServer((req, res) => {
     }
 
     if (req.method === 'PUT' && p === '/api/content') {
-      if (typeof data !== 'object' || data === null || !data.details || !data.nodes || !data.pipe || !data.toggles) {
-        return send(res, 400, { error: 'Expected details, nodes, pipe and toggles' });
+      const validShape =
+        typeof data === 'object' && data !== null &&
+        typeof data.details === 'object' && data.details !== null &&
+        Array.isArray(data.nodes) && data.nodes.every(n => n && typeof n.id === 'string' && typeof n.name === 'string' && [1,2,3].includes(Number(n.ring))) &&
+        Array.isArray(data.pipe) && data.pipe.every(x => x && typeof x.id === 'string' && typeof x.name === 'string') &&
+        Array.isArray(data.toggles) && data.toggles.every(t => t && typeof t.name === 'string') &&
+        data.identity && typeof data.identity === 'object' &&
+        data.page && typeof data.page === 'object';
+      if (!validShape) {
+        return send(res, 400, { error: 'Expected details, nodes, pipe, toggles, identity and page' });
       }
       writeJson(CONTENT_FILE, data);
       return send(res, 200, { ok: true });
