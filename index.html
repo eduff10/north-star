@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0E0F12">
+<title>North star — personal command center</title>
+<meta name="description" content="One sprint, systems for the rest, honest minimums for the parked.">
+<meta property="og:title" content="North star">
+<meta property="og:description" content="One sprint, systems for the rest, honest minimums for the parked.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E0F12'/%3E%3Cpath d='M32 10 L37 27 L54 32 L37 37 L32 54 L27 37 L10 32 L27 27 Z' fill='%23E0A64B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,500&family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ---------- tokens ---------- */
+  :root{
+    --page:#08090B;
+    --frame:#0E0F12;
+    --raised:#15161A;
+    --hover:#1C1D23;
+    --pressed:#22232A;
+    --line:#212329;
+    --line-2:#2C2E36;
+    --fg:#ECEAE4;
+    --fg-2:#A9A69E;
+    --fg-3:#7A7871;
+    --fg-4:#4C4B46;
+    --accent:#E0A64B;
+    --accent-soft:rgba(224,166,75,.12);
+    --ease-out:cubic-bezier(0.16,1,0.3,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{
+    background:var(--page);
+    color-scheme:dark;
+    scrollbar-width:thin;
+    scrollbar-color:var(--line-2) transparent;
+  }
+  body{
+    font-family:'Geist',sans-serif;
+    color:var(--fg);
+    background:var(--page);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    padding:28px 20px 48px;
+    font-size:13px;
+    line-height:1.45;
+  }
+  ::selection{background:var(--fg);color:var(--frame)}
+  :focus-visible{outline:1px solid var(--fg-2);outline-offset:2px;border-radius:4px}
+  .mono{font-family:'Geist Mono',monospace}
+  .tabular{font-variant-numeric:tabular-nums}
+  .label{
+    font-family:'Geist Mono',monospace;font-size:10px;font-weight:500;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);
+  }
+  h1,h2{text-wrap:balance}
+
+  /* ---------- frame ---------- */
+  .app{
+    max-width:1200px;margin:0 auto;
+    background:var(--frame);border:1px solid var(--line-2);border-radius:18px;
+    padding:28px 32px 28px;
+  }
+
+  /* ---------- header ---------- */
+  header.top{
+    display:flex;justify-content:space-between;align-items:flex-end;gap:32px;
+    padding:4px 4px 24px;
+  }
+  .top .label{color:var(--accent)}
+  h1{
+    font-family:'Fraunces',serif;font-weight:500;font-size:24px;
+    letter-spacing:-.01em;line-height:1.15;margin-top:12px;
+  }
+  h1 em{font-style:italic;color:var(--fg-2)}
+  .weekly{max-width:340px;padding-bottom:2px}
+  .weekly .wr-body{font-size:12px;color:var(--fg-2);line-height:1.55;margin-top:8px}
+  .weekly b{color:var(--fg);font-weight:500}
+
+  /* ---------- grid ---------- */
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+  @media (max-width:1100px){.grid{grid-template-columns:1fr}}
+  .panel{
+    background:var(--raised);border:1px solid var(--line-2);border-radius:14px;
+    box-shadow:0 1px 0 rgba(255,255,255,.04) inset;
+  }
+  .panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .hint{font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.06em;color:var(--fg-3);text-transform:uppercase;font-weight:400}
+
+  /* ---------- orbit ---------- */
+  .orbit-panel{padding:12px 8px 8px;overflow:hidden}
+  #orbit{width:100%;height:auto;display:block}
+  .ring{fill:none;stroke:var(--line);stroke-dasharray:2 8}
+  .ring.r1{stroke:rgba(224,166,75,.4)}
+  .node{cursor:pointer}
+  .node .dot{transition:transform 120ms var(--ease-out);transform-box:fill-box;transform-origin:center}
+  @media (hover:hover){.node:hover .dot{transform:scale(1.3)}}
+  .node:active .dot{transform:scale(.85)}
+  .node:focus-visible{outline:none}
+  .node:focus-visible .dot{stroke:var(--fg-2);stroke-width:2.5}
+  .node text{user-select:none;pointer-events:none}
+  .nname{font-family:'Geist',sans-serif;font-size:12px;font-weight:500;fill:var(--fg)}
+  .nsub{font-family:'Geist Mono',monospace;font-size:9px;letter-spacing:.08em;fill:var(--fg-2);text-transform:uppercase}
+  .node.parked .nname{fill:var(--fg-2)}
+  .node.parked .nsub{fill:var(--fg-3)}
+  .center-text{font-family:'Fraunces',serif;font-style:italic;font-size:16px;fill:var(--fg);text-anchor:middle}
+  .center-sub{font-family:'Geist Mono',monospace;font-size:9px;letter-spacing:.2em;fill:var(--fg-4);text-anchor:middle;text-transform:uppercase}
+  .legend text{font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:.1em;fill:var(--fg-3);text-transform:uppercase;font-weight:400}
+
+  /* ---------- detail ---------- */
+  .detail{padding:20px 22px 22px;min-height:248px}
+  .detail .label{color:var(--accent)}
+  .detail h2{font-family:'Fraunces',serif;font-weight:500;font-size:17px;margin:10px 0 14px;letter-spacing:-.005em}
+  .detail .next{
+    display:block;background:var(--hover);border:1px solid var(--line-2);border-radius:10px;
+    padding:12px 14px;margin-bottom:14px;
+  }
+  .detail .next b{
+    display:block;font-family:'Geist Mono',monospace;font-weight:500;font-size:9px;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);margin-bottom:6px;
+  }
+  .detail .next span{font-size:13px;line-height:1.5;color:var(--fg)}
+  .detail ul{list-style:none}
+  .detail li{font-size:12.5px;color:var(--fg-2);line-height:1.5;padding-left:14px;position:relative;margin-bottom:8px}
+  .detail li::before{content:"";position:absolute;left:0;top:7px;width:3px;height:3px;border-radius:50%;background:var(--fg-4)}
+  .detail li b{color:var(--fg);font-weight:500}
+
+  /* ---------- today ---------- */
+  .today{padding:18px 20px 20px}
+  .today .date{font-size:13px;font-weight:500;margin-top:10px}
+  .toggles{margin-top:12px;display:flex;flex-direction:column;gap:4px}
+  .tg{
+    display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;
+    background:transparent;border:none;cursor:pointer;text-align:left;width:100%;
+    font-family:inherit;color:inherit;font-size:13px;
+    transition:transform 120ms var(--ease-out),background-color 120ms var(--ease-out);
+    min-height:44px;
+  }
+  @media (hover:hover){.tg:hover{background:var(--hover)}}
+  .tg:active{transform:scale(.98);background:var(--pressed)}
+  .tg .box{
+    width:18px;height:18px;border-radius:5px;border:1.5px solid var(--fg-3);flex:none;
+    display:grid;place-items:center;transition:background-color 120ms var(--ease-out),border-color 120ms var(--ease-out);
+  }
+  .tg[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent)}
+  .tg[aria-pressed="true"] .box::after{
+    content:"";width:8px;height:4.5px;
+    border-left:1.5px solid var(--frame);border-bottom:1.5px solid var(--frame);
+    transform:rotate(-45deg) translate(1px,-1px);
+  }
+  .tg[aria-pressed="true"] .t-name{color:var(--fg-3);text-decoration:line-through;text-decoration-color:var(--fg-4)}
+  .t-name{font-weight:500}
+  .t-sub{font-size:11.5px;color:var(--fg-2);margin-top:1px}
+  .score-row{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .score{font-size:12px;color:var(--fg-2);display:flex;align-items:center;gap:8px}
+  .score .star{color:var(--fg-4);font-size:14px;transition:color 160ms var(--ease-out)}
+  .score .star.won{color:var(--accent)}
+  #streak{font-size:12px;font-weight:500;color:var(--accent)}
+  .pips{display:flex;gap:5px;align-items:center;margin-top:12px}
+  .pips .lbl{font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:.1em;color:var(--fg-3);text-transform:uppercase;margin-right:6px}
+  .pip{width:26px;height:4px;border-radius:2px;background:var(--line)}
+  .pip.part{background:rgba(224,166,75,.4)}
+  .pip.full{background:var(--accent)}
+
+  /* ---------- pipeline ---------- */
+  .pipeline{padding:18px 20px 12px}
+  .rows{display:flex;flex-direction:column;margin-top:8px}
+  .row{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:12px 10px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px;
+    transition:background-color 120ms var(--ease-out),transform 120ms var(--ease-out);
+    min-height:48px;
+  }
+  .row:last-child{border-bottom:none}
+  @media (hover:hover){.row:hover{background:var(--hover)}}
+  .row:active{transform:scale(.99);background:var(--pressed)}
+  .r-name{font-size:13px;font-weight:500}
+  .r-note{font-size:11.5px;color:var(--fg-2);margin-top:2px}
+  .chip{
+    font-family:'Geist Mono',monospace;font-size:9.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;flex:none;
+    padding:4px 10px;border-radius:20px;border:1px solid var(--line-2);color:var(--fg-3);
+  }
+  .chip.active{border-color:rgba(224,166,75,.5);color:var(--accent)}
+  .chip.done{background:var(--accent);border-color:var(--accent);color:var(--frame)}
+
+  /* ---------- footer ---------- */
+  footer{
+    margin-top:20px;padding-top:16px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  }
+  footer .f-item{font-size:11.5px;color:var(--fg-3);letter-spacing:.01em}
+  footer b{color:var(--fg-2);font-weight:500}
+
+  @media (max-width:640px){
+    body{padding:16px 16px 32px}
+    .app{padding:20px 20px 20px;border-radius:14px}
+    header.top{flex-direction:column;align-items:flex-start;gap:16px;padding-bottom:20px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition-duration:.001ms!important;animation-duration:.001ms!important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+<header class="top">
+  <div>
+    <div class="label">Personal command center · Q1 sprint · Silverweb</div>
+    <h1>I keep <em>promises</em> to myself.</h1>
+  </div>
+  <div class="weekly">
+    <div class="label">Weekly review · 30 min, same slot</div>
+    <div class="wr-body"><b>EQD pipeline</b> · <b>Silverweb follow-ups</b> · <b>body</b> · <b>one social touch</b> · next week’s one priority.</div>
+  </div>
+</header>
+
+<main class="grid">
+  <section class="panel orbit-panel">
+    <svg id="orbit" viewBox="0 0 1000 740" role="img" aria-label="North star orbit map: sprint, systems, and parked fronts"></svg>
+  </section>
+
+  <aside style="display:flex;flex-direction:column;gap:16px">
+    <section class="panel detail" id="detail" aria-live="polite"></section>
+
+    <section class="panel today">
+      <div class="panel-head">
+        <div>
+          <div class="label">Today · three non-negotiables</div>
+          <div class="date tabular" id="todayDate"></div>
+        </div>
+      </div>
+      <div class="toggles" id="toggles"></div>
+      <div class="score-row">
+        <div class="score"><span class="star" id="dayStar">★</span><span class="tabular" id="dayScore">0 of 3</span></div>
+        <span id="streak" class="tabular">Start tonight</span>
+      </div>
+      <div class="pips" id="pips"></div>
+    </section>
+
+    <section class="panel pipeline">
+      <div class="panel-head">
+        <div class="label">Sprint · Silverweb pipeline</div>
+        <div class="hint">Click to advance</div>
+      </div>
+      <div class="rows" id="rows"></div>
+    </section>
+  </aside>
+</main>
+
+<footer>
+  <div class="f-item"><b>Rule of the quarter:</b> one sprint, systems for the rest, honest minimums for the parked.</div>
+  <div class="f-item">Progress saves to this browser · <b>ask Hermes to run the weekly review</b></div>
+</footer>
+
+</div>
+<script>
+/* ================= data ================= */
+const DETAILS = {
+  silverweb:{ring:'Sprint · 90 days', title:'Silverweb',
+    next:'Own it before you show it — the ownership call with the lawyer comes before any more demos or repo access.',
+    bullets:[
+      '<b>Run it like your sales pipeline:</b> every conversation gets a next step with a date.',
+      '<b>Charles / Exa:</b> scope it and price it — no building on spec for a maybe.',
+      '<b>90-day goal:</b> convert <b>one</b> warm conversation into a pilot, paid engagement, or offer.'
+    ]},
+  eqd:{ring:'Systems · defaults', title:'EQD — A+ player',
+    next:'One conversation with your director: “What does A+ look like at the next level?” Let that answer define the educational gap.',
+    bullets:[
+      'The gap defines the reading list — not the other way around.',
+      '<b>Agents are your leverage:</b> first build is a pre-meeting sponsor research agent.',
+      'A sponsorship expert who ships AI tools is a rarer combination than either alone.'
+    ]},
+  fitness:{ring:'Systems · defaults', title:'Fitness — simple plus progression',
+    next:'3×/week full body, ~6 movements. When you hit the top of the rep range, add weight.',
+    bullets:[
+      'Squat or leg press · a hinge · a push · a pull · one carry or core. 2–3 sets of 5–10 reps.',
+      'Off days: 20–30 min walk or easy cardio.',
+      '<b>One rule: no new movements for 12 weeks. Only progression.</b>'
+    ]},
+  stack:{ring:'Systems · defaults', title:'The night stack',
+    next:'One 3-minute chain, same order every night: brush → floss → moisturize → retainer.',
+    bullets:[
+      'Habit chains beat memory — the chain runs itself once it starts.',
+      'Morning: moisturize with SPF on the way out.',
+      'Minoxidil: one dermatologist consult before starting — it’s a long-term commitment.'
+    ]},
+  detox:{ring:'Systems · defaults', title:'Detox — environment, not willpower',
+    next:'Design the environment: apps deleted off the phone, browser only. The friction is the feature.',
+    bullets:[
+      'Phone charges outside the bedroom.',
+      'Decide the 8–10pm replacement in advance — the vacuum is what kills detoxes.',
+      'Lapses are data, not failure. “I keep promises to myself” survives a bad night.'
+    ]},
+  ai:{ring:'Systems · defaults', title:'AI edge — build over consume',
+    next:'One weekly 30–60 min slot for AI news. Filtered out otherwise. The EQD agents are the education.',
+    bullets:[
+      'Nobody keeps up anymore, and nobody needs to.',
+      'Your edge is being the sponsorship expert who ships agent tools.'
+    ]},
+  badmarket:{ring:'Parked · honest minimums', title:'Bad Market',
+    next:'Make it explicit with your brother: a clean pause, or one 2-week distribution experiment.',
+    bullets:[
+      'Built with no users is a “stop building” signal, not a “market harder” signal.',
+      'The experiment: 20 users any way possible. If it can’t, it’s parked.',
+      'Unspoken drift damages sibling projects — pauses don’t.'
+    ]},
+  social:{ring:'Parked · honest minimums', title:'Chicago — maintenance mode',
+    next:'One standing weekly thing with people you actually like. That’s the whole commitment.',
+    bullets:[
+      'Don’t renovate a building you might move out of.',
+      'Redirect the rest of the social energy into the professional network — it travels to NYC.'
+    ]},
+  nyc:{ring:'Parked · honest minimums', title:'The NYC decision',
+    next:'Decide it on purpose. Once decided, the move becomes its own sprint — not a slow drift.',
+    bullets:[
+      'A pending decision quietly taxes every other choice. Close it one way or the other.',
+      'Some of the “lost spark” is maintenance mode talking — it lifts when the systems do.'
+    ]}
+};
+
+const NODES = [
+  {id:'silverweb', ring:1, angle:-90, name:'Silverweb', sub:'4 warm leads'},
+  {id:'eqd',      ring:2, angle:234, name:'EQD',        sub:'A+ player'},
+  {id:'ai',       ring:2, angle:306, name:'AI edge',    sub:'build > consume'},
+  {id:'fitness',  ring:2, angle:90,  name:'Fitness',    sub:'simple + progression'},
+  {id:'stack',    ring:2, angle:162, name:'Night stack',sub:'3-min chain'},
+  {id:'detox',    ring:2, angle:18,  name:'Detox',      sub:'environment'},
+  {id:'badmarket',ring:3, angle:200, name:'Bad Market', sub:'parked'},
+  {id:'nyc',      ring:3, angle:268, name:'NYC',        sub:'decision pending'},
+  {id:'social',   ring:3, angle:340, name:'Chicago',    sub:'maintenance'}
+];
+
+const PIPE = [
+  {id:'lawyer',  name:'Ownership call · lawyer',     note:'clear IP before more demos'},
+  {id:'craig',   name:'Craig · SpiderRock',          note:'demo out — follow up with a date'},
+  {id:'dennis',  name:'Dennis · Lumrisk',            note:'open to a look — schedule it'},
+  {id:'charles', name:'Charles · Exa Infrastructure', note:'scope and price it, no spec work'},
+  {id:'edge',    name:'Edge Focus · interview',      note:'optionality — treat it seriously'}
+];
+const STATUSES = ['waiting','active','done'];
+const STATUS_LABEL = {waiting:'Waiting', active:'In motion', done:'Done'};
+
+const TOGGLES = [
+  {name:'Train', sub:'workout or 30-min walk'},
+  {name:'Night stack', sub:'floss · moisturize · retainer'},
+  {name:'One meaningful output', sub:'EQD or Silverweb'}
+];
+
+/* ================= state ================= */
+const KEY = 'northstar-v1';
+const DEFAULTS = {days:{}, pipe:{lawyer:'waiting', craig:'active', dennis:'waiting', charles:'waiting', edge:'active'}};
+let state;
+try{
+  const stored = JSON.parse(localStorage.getItem(KEY));
+  state = stored ? {...DEFAULTS, ...stored, pipe:{...DEFAULTS.pipe, ...(stored.pipe||{})}} : DEFAULTS;
+}catch(e){ state = DEFAULTS; }
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+const pad = n => String(n).padStart(2,'0');
+const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayKey = () => dateKey(new Date());
+const dayArr = key => state.days[key] || [false,false,false];
+const scoreOf = key => dayArr(key).filter(Boolean).length;
+
+function streak(){
+  let s = 0; const d = new Date();
+  if(scoreOf(dateKey(d)) < 3) d.setDate(d.getDate()-1);
+  while(scoreOf(dateKey(d)) === 3){ s++; d.setDate(d.getDate()-1); }
+  return s;
+}
+
+/* ================= orbit ================= */
+const svg = document.getElementById('orbit');
+const NS = 'http://www.w3.org/2000/svg';
+const CX = 500, CY = 372, R = {1:112, 2:212, 3:308};
+const el = (tag, attrs) => {
+  const e = document.createElementNS(NS, tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+};
+
+[R[1],R[2],R[3]].forEach((r,i) => svg.appendChild(el('circle',{cx:CX, cy:CY, r:r, class:'ring r'+(i+1)})));
+
+const legend = el('g',{class:'legend'});
+[['Sprint · 90 days','var(--accent)'],['Systems · defaults','var(--fg-2)'],['Parked · minimums','var(--fg-4)']]
+  .forEach(([label,color],i) => {
+    const y = 30 + i*22;
+    legend.appendChild(el('circle',{cx:762, cy:y-4, r:3.5, fill:color}));
+    const t = el('text',{x:773, y:y}); t.textContent = label; legend.appendChild(t);
+  });
+svg.appendChild(legend);
+
+svg.appendChild(el('path',{
+  d:'M 500 348 L 504.5 366 L 513 370.5 L 504.5 375 L 500 393 L 495.5 375 L 487 370.5 L 495.5 366 Z',
+  fill:'var(--accent)'
+}));
+const ct = el('text',{x:CX, y:426, class:'center-text'}); ct.textContent='I keep promises'; svg.appendChild(ct);
+const ct2 = el('text',{x:CX, y:447, class:'center-text'}); ct2.textContent='to myself.'; svg.appendChild(ct2);
+const cs = el('text',{x:CX, y:472, class:'center-sub'}); cs.textContent='the north star'; svg.appendChild(cs);
+
+const deg = a => a * Math.PI / 180;
+let selected = 'silverweb';
+
+function renderOrbit(){
+  svg.querySelectorAll('g.node').forEach(n => n.remove());
+  NODES.forEach(n => {
+    const r = R[n.ring], a = deg(n.angle);
+    const x = CX + r*Math.cos(a), y = CY + r*Math.sin(a);
+    const g = el('g',{class:'node' + (n.ring===3 ? ' parked' : ''), 'data-id':n.id, tabindex:0,
+      role:'button', 'aria-label':`${n.name} — ${n.sub}`, 'aria-pressed': selected===n.id});
+
+    if(selected === n.id){
+      g.appendChild(el('circle',{cx:x, cy:y, r:(n.ring===1?15:12), fill:'none', stroke:'var(--accent)', 'stroke-width':1.5}));
+    }
+    const dotR = n.ring===1 ? 9 : n.ring===2 ? 6.5 : 5;
+    const dot = el('circle',{cx:x, cy:y, r:dotR, class:'dot'});
+    if(n.ring===1){ dot.setAttribute('fill','var(--accent)'); }
+    else if(n.ring===2){ dot.setAttribute('fill','var(--raised)'); dot.setAttribute('stroke','var(--fg-2)'); dot.setAttribute('stroke-width','1.5'); }
+    else { dot.setAttribute('fill','var(--raised)'); dot.setAttribute('stroke','var(--fg-4)'); dot.setAttribute('stroke-width','1.3'); }
+    g.appendChild(dot);
+
+    const lr = r + (n.ring===1 ? 30 : 24);
+    const lx = CX + lr*Math.cos(a), ly = CY + lr*Math.sin(a);
+    const cos = Math.cos(a), sin = Math.sin(a);
+    const anchor = cos > .3 ? 'start' : cos < -.3 ? 'end' : 'middle';
+    const dy = sin < -.3 ? -12 : sin > .3 ? 20 : 4;
+    const name = el('text',{x:lx, y:ly+dy, 'text-anchor':anchor, class:'nname'}); name.textContent = n.name;
+    const sub  = el('text',{x:lx, y:ly+dy+14, 'text-anchor':anchor, class:'nsub'}); sub.textContent = n.sub;
+    g.appendChild(name); g.appendChild(sub);
+
+    g.addEventListener('click', () => { selected = n.id; renderOrbit(); renderDetail(); });
+    g.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); selected = n.id; renderOrbit(); renderDetail(); }});
+    svg.appendChild(g);
+  });
+}
+
+/* ================= detail ================= */
+function renderDetail(){
+  const d = DETAILS[selected];
+  document.getElementById('detail').innerHTML =
+    `<div class="label">${d.ring}</div>
+     <h2>${d.title}</h2>
+     <span class="next"><b>Next move</b><span>${d.next}</span></span>
+     <ul>${d.bullets.map(b => `<li>${b}</li>`).join('')}</ul>`;
+}
+
+/* ================= today ================= */
+function renderToday(){
+  const now = new Date();
+  document.getElementById('todayDate').textContent =
+    now.toLocaleDateString('en-US',{weekday:'long', month:'long', day:'numeric'});
+
+  const wrap = document.getElementById('toggles');
+  wrap.innerHTML = '';
+  const arr = dayArr(todayKey());
+  TOGGLES.forEach((t,i) => {
+    const b = document.createElement('button');
+    b.className = 'tg'; b.type = 'button'; b.setAttribute('aria-pressed', arr[i]);
+    b.innerHTML = `<span class="box"></span><span><div class="t-name">${t.name}</div><div class="t-sub">${t.sub}</div></span>`;
+    b.addEventListener('click', () => {
+      const a = dayArr(todayKey()); a[i] = !a[i];
+      state.days[todayKey()] = a; save(); renderToday();
+    });
+    wrap.appendChild(b);
+  });
+
+  const s = scoreOf(todayKey());
+  document.getElementById('dayScore').textContent = `${s} of 3`;
+  document.getElementById('dayStar').classList.toggle('won', s===3);
+  const st = streak();
+  document.getElementById('streak').textContent = st > 0 ? `${st}-day streak` : 'Start tonight';
+
+  const pips = document.getElementById('pips');
+  pips.innerHTML = '<span class="lbl">Last 7</span>';
+  for(let i=6; i>=0; i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const sc = scoreOf(dateKey(d));
+    const p = document.createElement('span');
+    p.className = 'pip' + (sc===3 ? ' full' : sc>0 ? ' part' : '');
+    p.title = `${dateKey(d)} — ${sc} of 3`;
+    pips.appendChild(p);
+  }
+}
+
+/* ================= pipeline ================= */
+function renderPipeline(){
+  const rows = document.getElementById('rows');
+  rows.innerHTML = '';
+  PIPE.forEach(p => {
+    const st = state.pipe[p.id] || 'waiting';
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.setAttribute('role','button'); row.setAttribute('tabindex','0');
+    row.setAttribute('aria-label',`${p.name} — ${STATUS_LABEL[st]}. Click to advance.`);
+    row.innerHTML =
+      `<div><div class="r-name">${p.name}</div><div class="r-note">${p.note}</div></div>
+       <span class="chip ${st}">${STATUS_LABEL[st]}</span>`;
+    const advance = () => {
+      const cur = state.pipe[p.id] || 'waiting';
+      state.pipe[p.id] = STATUSES[(STATUSES.indexOf(cur)+1) % STATUSES.length];
+      save(); renderPipeline();
+    };
+    row.addEventListener('click', advance);
+    row.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); advance(); }});
+    rows.appendChild(row);
+  });
+}
+
+renderOrbit();
+renderDetail();
+renderToday();
+renderPipeline();
+</script>
+</body>
+</html>
