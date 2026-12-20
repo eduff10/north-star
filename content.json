@@ -1,0 +1,114 @@
+{
+  "details": {
+    "silverweb": {
+      "ring": "Sprint · 90 days",
+      "title": "Silverweb",
+      "next": "Own it before you show it — the ownership call with the lawyer comes before any more demos or repo access.",
+      "bullets": [
+        "<b>Run it like your sales pipeline:</b> every conversation gets a next step with a date.",
+        "<b>Charles / Exa:</b> scope it and price it — no building on spec for a maybe.",
+        "<b>90-day goal:</b> convert <b>one</b> warm conversation into a pilot, paid engagement, or offer."
+      ]
+    },
+    "eqd": {
+      "ring": "Systems · defaults",
+      "title": "EQD — A+ player",
+      "next": "One conversation with your director: “What does A+ look like at the next level?” Let that answer define the educational gap.",
+      "bullets": [
+        "The gap defines the reading list — not the other way around.",
+        "<b>Agents are your leverage:</b> first build is a pre-meeting sponsor research agent.",
+        "A sponsorship expert who ships AI tools is a rarer combination than either alone."
+      ]
+    },
+    "fitness": {
+      "ring": "Systems · defaults",
+      "title": "Fitness — simple plus progression",
+      "next": "3×/week full body, ~6 movements. When you hit the top of the rep range, add weight.",
+      "bullets": [
+        "Squat or leg press · a hinge · a push · a pull · one carry or core. 2–3 sets of 5–10 reps.",
+        "Off days: 20–30 min walk or easy cardio.",
+        "<b>One rule: no new movements for 12 weeks. Only progression.</b>"
+      ]
+    },
+    "stack": {
+      "ring": "Systems · defaults",
+      "title": "The night stack",
+      "next": "One 3-minute chain, same order every night: brush → floss → moisturize → retainer.",
+      "bullets": [
+        "Habit chains beat memory — the chain runs itself once it starts.",
+        "Morning: moisturize with SPF on the way out.",
+        "Minoxidil: one dermatologist consult before starting — it’s a long-term commitment."
+      ]
+    },
+    "detox": {
+      "ring": "Systems · defaults",
+      "title": "Detox — environment, not willpower",
+      "next": "Design the environment: apps deleted off the phone, browser only. The friction is the feature.",
+      "bullets": [
+        "Phone charges outside the bedroom.",
+        "Decide the 8–10pm replacement in advance — the vacuum is what kills detoxes.",
+        "Lapses are data, not failure. “I keep promises to myself” survives a bad night."
+      ]
+    },
+    "ai": {
+      "ring": "Systems · defaults",
+      "title": "AI edge — build over consume",
+      "next": "One weekly 30–60 min slot for AI news. Filtered out otherwise. The EQD agents are the education.",
+      "bullets": [
+        "Nobody keeps up anymore, and nobody needs to.",
+        "Your edge is being the sponsorship expert who ships agent tools."
+      ]
+    },
+    "badmarket": {
+      "ring": "Parked · honest minimums",
+      "title": "Bad Market",
+      "next": "Make it explicit with your brother: a clean pause, or one 2-week distribution experiment.",
+      "bullets": [
+        "Built with no users is a “stop building” signal, not a “market harder” signal.",
+        "The experiment: 20 users any way possible. If it can’t, it’s parked.",
+        "Unspoken drift damages sibling projects — pauses don’t."
+      ]
+    },
+    "social": {
+      "ring": "Parked · honest minimums",
+      "title": "Chicago — maintenance mode",
+      "next": "One standing weekly thing with people you actually like. That’s the whole commitment.",
+      "bullets": [
+        "Don’t renovate a building you might move out of.",
+        "Redirect the rest of the social energy into the professional network — it travels to NYC."
+      ]
+    },
+    "nyc": {
+      "ring": "Parked · honest minimums",
+      "title": "The NYC decision",
+      "next": "Decide it on purpose. Once decided, the move becomes its own sprint — not a slow drift.",
+      "bullets": [
+        "A pending decision quietly taxes every other choice. Close it one way or the other.",
+        "Some of the “lost spark” is maintenance mode talking — it lifts when the systems do."
+      ]
+    }
+  },
+  "nodes": [
+    { "id": "silverweb", "ring": 1, "angle": -90, "name": "Silverweb", "sub": "4 warm leads" },
+    { "id": "eqd", "ring": 2, "angle": 234, "name": "EQD", "sub": "A+ player" },
+    { "id": "ai", "ring": 2, "angle": 306, "name": "AI edge", "sub": "build > consume" },
+    { "id": "fitness", "ring": 2, "angle": 90, "name": "Fitness", "sub": "simple + progression" },
+    { "id": "stack", "ring": 2, "angle": 162, "name": "Night stack", "sub": "3-min chain" },
+    { "id": "detox", "ring": 2, "angle": 18, "name": "Detox", "sub": "environment" },
+    { "id": "badmarket", "ring": 3, "angle": 200, "name": "Bad Market", "sub": "parked" },
+    { "id": "nyc", "ring": 3, "angle": 268, "name": "NYC", "sub": "decision pending" },
+    { "id": "social", "ring": 3, "angle": 340, "name": "Chicago", "sub": "maintenance" }
+  ],
+  "pipe": [
+    { "id": "lawyer", "name": "Ownership call · lawyer", "note": "clear IP before more demos" },
+    { "id": "craig", "name": "Craig · SpiderRock", "note": "demo out — follow up with a date" },
+    { "id": "dennis", "name": "Dennis · Lumrisk", "note": "open to a look — schedule it" },
+    { "id": "charles", "name": "Charles · Exa Infrastructure", "note": "scope and price it, no spec work" },
+    { "id": "edge", "name": "Edge Focus · interview", "note": "optionality — treat it seriously" }
+  ],
+  "toggles": [
+    { "name": "Train", "sub": "workout or 30-min walk" },
+    { "name": "Night stack", "sub": "floss · moisturize · retainer" },
+    { "name": "One meaningful output", "sub": "EQD or Silverweb" }
+  ]
+}

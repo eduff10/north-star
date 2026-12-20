@@ -1,0 +1,13 @@
+{
+  "name": "north-star",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal command center: orbit map, daily streak, sprint pipeline — with synced state",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

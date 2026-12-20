@@ -7,8 +7,6 @@
 <meta name="theme-color" content="#0E0F12">
 <title>North star — personal command center</title>
 <meta name="description" content="One sprint, systems for the rest, honest minimums for the parked.">
-<meta property="og:title" content="North star">
-<meta property="og:description" content="One sprint, systems for the rest, honest minimums for the parked.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E0F12'/%3E%3Cpath d='M32 10 L37 27 L54 32 L37 37 L32 54 L27 37 L10 32 L27 27 Z' fill='%23E0A64B'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +27,8 @@
     --fg-4:#4C4B46;
     --accent:#E0A64B;
     --accent-soft:rgba(224,166,75,.12);
+    --ok:#6FA97E;
+    --danger:#C77F7F;
     --ease-out:cubic-bezier(0.16,1,0.3,1);
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -50,7 +50,6 @@
   }
   ::selection{background:var(--fg);color:var(--frame)}
   :focus-visible{outline:1px solid var(--fg-2);outline-offset:2px;border-radius:4px}
-  .mono{font-family:'Geist Mono',monospace}
   .tabular{font-variant-numeric:tabular-nums}
   .label{
     font-family:'Geist Mono',monospace;font-size:10px;font-weight:500;
@@ -70,15 +69,56 @@
     display:flex;justify-content:space-between;align-items:flex-end;gap:32px;
     padding:4px 4px 24px;
   }
-  .top .label{color:var(--accent)}
+  .top > div:first-child .label{color:var(--accent)}
   h1{
     font-family:'Fraunces',serif;font-weight:500;font-size:24px;
     letter-spacing:-.01em;line-height:1.15;margin-top:12px;
   }
   h1 em{font-style:italic;color:var(--fg-2)}
-  .weekly{max-width:340px;padding-bottom:2px}
+  .right-col{display:flex;flex-direction:column;align-items:flex-end;gap:16px;max-width:360px}
+  .controls{display:flex;align-items:center;gap:16px}
+  .sync{display:flex;align-items:center;gap:7px}
+  .sync .dot{width:7px;height:7px;border-radius:50%;background:var(--fg-4);transition:background-color 160ms var(--ease-out)}
+  .sync .dot.ok{background:var(--ok)}
+  .sync .txt{font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3)}
   .weekly .wr-body{font-size:12px;color:var(--fg-2);line-height:1.55;margin-top:8px}
   .weekly b{color:var(--fg);font-weight:500}
+
+  /* ---------- buttons + forms ---------- */
+  .btn{
+    font-family:inherit;font-size:12.5px;font-weight:500;color:var(--fg-2);
+    background:transparent;border:1px solid var(--line-2);border-radius:8px;
+    padding:6px 12px;cursor:pointer;
+    transition:background-color 120ms var(--ease-out),transform 120ms var(--ease-out),color 120ms var(--ease-out);
+  }
+  @media (hover:hover){.btn:hover{background:var(--hover);color:var(--fg)}}
+  .btn:active{transform:scale(.97);background:var(--pressed)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--frame)}
+  @media (hover:hover){.btn.primary:hover{background:var(--accent);color:var(--frame)}}
+  .btn.danger{color:var(--danger);border-color:transparent;padding:6px 8px}
+  @media (hover:hover){.btn.danger:hover{background:var(--hover)}}
+  input[type="text"],input[type="password"],textarea,select{
+    font-family:inherit;font-size:13px;color:var(--fg);background:var(--frame);
+    border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;width:100%;
+  }
+  input:focus,textarea:focus,select:focus{outline:1px solid var(--fg-2);outline-offset:0;border-color:var(--fg-2)}
+  textarea{resize:vertical;line-height:1.45}
+  select{width:auto;flex:none}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+  .field .flabel{
+    font-family:'Geist Mono',monospace;font-size:9px;font-weight:500;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);
+  }
+
+  /* ---------- unlock strip ---------- */
+  .unlock{
+    display:none;align-items:center;gap:10px;flex-wrap:wrap;
+    background:var(--hover);border:1px solid var(--line-2);border-radius:10px;
+    padding:10px 14px;margin:-8px 4px 16px;
+  }
+  .unlock.show{display:flex}
+  .unlock .msg{font-size:12.5px;color:var(--fg)}
+  .unlock input{width:200px;flex:none}
 
   /* ---------- grid ---------- */
   .grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
@@ -166,7 +206,7 @@
   .pip.full{background:var(--accent)}
 
   /* ---------- pipeline ---------- */
-  .pipeline{padding:18px 20px 12px}
+  .pipeline{padding:18px 20px 14px}
   .rows{display:flex;flex-direction:column;margin-top:8px}
   .row{
     display:flex;justify-content:space-between;align-items:center;gap:12px;
@@ -185,6 +225,12 @@
   }
   .chip.active{border-color:rgba(224,166,75,.5);color:var(--accent)}
   .chip.done{background:var(--accent);border-color:var(--accent);color:var(--frame)}
+  .ed-row{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .ed-row:last-of-type{border-bottom:none}
+  .ed-row-top{display:flex;gap:6px;align-items:center}
+  .ed-row-top .ed-name{flex:1;min-width:0}
+  .ed-row .ed-note{margin-bottom:0}
+  .add-row{padding:12px 0 2px}
 
   /* ---------- footer ---------- */
   footer{
@@ -198,6 +244,8 @@
     body{padding:16px 16px 32px}
     .app{padding:20px 20px 20px;border-radius:14px}
     header.top{flex-direction:column;align-items:flex-start;gap:16px;padding-bottom:20px}
+    .right-col{align-items:flex-start;max-width:none;width:100%}
+    .controls{justify-content:space-between;width:100%}
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{transition-duration:.001ms!important;animation-duration:.001ms!important}
@@ -212,11 +260,23 @@
     <div class="label">Personal command center · Q1 sprint · Silverweb</div>
     <h1>I keep <em>promises</em> to myself.</h1>
   </div>
-  <div class="weekly">
-    <div class="label">Weekly review · 30 min, same slot</div>
-    <div class="wr-body"><b>EQD pipeline</b> · <b>Silverweb follow-ups</b> · <b>body</b> · <b>one social touch</b> · next week’s one priority.</div>
+  <div class="right-col">
+    <div class="controls">
+      <div class="sync"><span class="dot" id="syncDot"></span><span class="txt" id="syncTxt">Syncing</span></div>
+      <button class="btn" id="editBtn" aria-pressed="false">Edit</button>
+    </div>
+    <div class="weekly">
+      <div class="label">Weekly review · 30 min, same slot</div>
+      <div class="wr-body"><b>EQD pipeline</b> · <b>Silverweb follow-ups</b> · <b>body</b> · <b>one social touch</b> · next week’s one priority.</div>
+    </div>
   </div>
 </header>
+
+<div class="unlock" id="unlock">
+  <span class="msg">Enter your sync key to save changes</span>
+  <input type="password" id="keyInput" aria-label="Sync key" autocomplete="off">
+  <button class="btn primary" id="keySave">Save</button>
+</div>
 
 <main class="grid">
   <section class="panel orbit-panel">
@@ -244,7 +304,7 @@
     <section class="panel pipeline">
       <div class="panel-head">
         <div class="label">Sprint · Silverweb pipeline</div>
-        <div class="hint">Click to advance</div>
+        <div class="hint" id="pipeHint">Click to advance</div>
       </div>
       <div class="rows" id="rows"></div>
     </section>
@@ -253,112 +313,21 @@
 
 <footer>
   <div class="f-item"><b>Rule of the quarter:</b> one sprint, systems for the rest, honest minimums for the parked.</div>
-  <div class="f-item">Progress saves to this browser · <b>ask Hermes to run the weekly review</b></div>
+  <div class="f-item">Synced across your devices · <b>ask Hermes to run the weekly review</b></div>
 </footer>
 
 </div>
 <script>
-/* ================= data ================= */
-const DETAILS = {
-  silverweb:{ring:'Sprint · 90 days', title:'Silverweb',
-    next:'Own it before you show it — the ownership call with the lawyer comes before any more demos or repo access.',
-    bullets:[
-      '<b>Run it like your sales pipeline:</b> every conversation gets a next step with a date.',
-      '<b>Charles / Exa:</b> scope it and price it — no building on spec for a maybe.',
-      '<b>90-day goal:</b> convert <b>one</b> warm conversation into a pilot, paid engagement, or offer.'
-    ]},
-  eqd:{ring:'Systems · defaults', title:'EQD — A+ player',
-    next:'One conversation with your director: “What does A+ look like at the next level?” Let that answer define the educational gap.',
-    bullets:[
-      'The gap defines the reading list — not the other way around.',
-      '<b>Agents are your leverage:</b> first build is a pre-meeting sponsor research agent.',
-      'A sponsorship expert who ships AI tools is a rarer combination than either alone.'
-    ]},
-  fitness:{ring:'Systems · defaults', title:'Fitness — simple plus progression',
-    next:'3×/week full body, ~6 movements. When you hit the top of the rep range, add weight.',
-    bullets:[
-      'Squat or leg press · a hinge · a push · a pull · one carry or core. 2–3 sets of 5–10 reps.',
-      'Off days: 20–30 min walk or easy cardio.',
-      '<b>One rule: no new movements for 12 weeks. Only progression.</b>'
-    ]},
-  stack:{ring:'Systems · defaults', title:'The night stack',
-    next:'One 3-minute chain, same order every night: brush → floss → moisturize → retainer.',
-    bullets:[
-      'Habit chains beat memory — the chain runs itself once it starts.',
-      'Morning: moisturize with SPF on the way out.',
-      'Minoxidil: one dermatologist consult before starting — it’s a long-term commitment.'
-    ]},
-  detox:{ring:'Systems · defaults', title:'Detox — environment, not willpower',
-    next:'Design the environment: apps deleted off the phone, browser only. The friction is the feature.',
-    bullets:[
-      'Phone charges outside the bedroom.',
-      'Decide the 8–10pm replacement in advance — the vacuum is what kills detoxes.',
-      'Lapses are data, not failure. “I keep promises to myself” survives a bad night.'
-    ]},
-  ai:{ring:'Systems · defaults', title:'AI edge — build over consume',
-    next:'One weekly 30–60 min slot for AI news. Filtered out otherwise. The EQD agents are the education.',
-    bullets:[
-      'Nobody keeps up anymore, and nobody needs to.',
-      'Your edge is being the sponsorship expert who ships agent tools.'
-    ]},
-  badmarket:{ring:'Parked · honest minimums', title:'Bad Market',
-    next:'Make it explicit with your brother: a clean pause, or one 2-week distribution experiment.',
-    bullets:[
-      'Built with no users is a “stop building” signal, not a “market harder” signal.',
-      'The experiment: 20 users any way possible. If it can’t, it’s parked.',
-      'Unspoken drift damages sibling projects — pauses don’t.'
-    ]},
-  social:{ring:'Parked · honest minimums', title:'Chicago — maintenance mode',
-    next:'One standing weekly thing with people you actually like. That’s the whole commitment.',
-    bullets:[
-      'Don’t renovate a building you might move out of.',
-      'Redirect the rest of the social energy into the professional network — it travels to NYC.'
-    ]},
-  nyc:{ring:'Parked · honest minimums', title:'The NYC decision',
-    next:'Decide it on purpose. Once decided, the move becomes its own sprint — not a slow drift.',
-    bullets:[
-      'A pending decision quietly taxes every other choice. Close it one way or the other.',
-      'Some of the “lost spark” is maintenance mode talking — it lifts when the systems do.'
-    ]}
-};
+/* ================= helpers ================= */
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const KEY_STORE = 'northstar-key';
+const CACHE = 'northstar-cache-v3';
 
-const NODES = [
-  {id:'silverweb', ring:1, angle:-90, name:'Silverweb', sub:'4 warm leads'},
-  {id:'eqd',      ring:2, angle:234, name:'EQD',        sub:'A+ player'},
-  {id:'ai',       ring:2, angle:306, name:'AI edge',    sub:'build > consume'},
-  {id:'fitness',  ring:2, angle:90,  name:'Fitness',    sub:'simple + progression'},
-  {id:'stack',    ring:2, angle:162, name:'Night stack',sub:'3-min chain'},
-  {id:'detox',    ring:2, angle:18,  name:'Detox',      sub:'environment'},
-  {id:'badmarket',ring:3, angle:200, name:'Bad Market', sub:'parked'},
-  {id:'nyc',      ring:3, angle:268, name:'NYC',        sub:'decision pending'},
-  {id:'social',   ring:3, angle:340, name:'Chicago',    sub:'maintenance'}
-];
-
-const PIPE = [
-  {id:'lawyer',  name:'Ownership call · lawyer',     note:'clear IP before more demos'},
-  {id:'craig',   name:'Craig · SpiderRock',          note:'demo out — follow up with a date'},
-  {id:'dennis',  name:'Dennis · Lumrisk',            note:'open to a look — schedule it'},
-  {id:'charles', name:'Charles · Exa Infrastructure', note:'scope and price it, no spec work'},
-  {id:'edge',    name:'Edge Focus · interview',      note:'optionality — treat it seriously'}
-];
-const STATUSES = ['waiting','active','done'];
-const STATUS_LABEL = {waiting:'Waiting', active:'In motion', done:'Done'};
-
-const TOGGLES = [
-  {name:'Train', sub:'workout or 30-min walk'},
-  {name:'Night stack', sub:'floss · moisturize · retainer'},
-  {name:'One meaningful output', sub:'EQD or Silverweb'}
-];
-
-/* ================= state ================= */
-const KEY = 'northstar-v1';
-const DEFAULTS = {days:{}, pipe:{lawyer:'waiting', craig:'active', dennis:'waiting', charles:'waiting', edge:'active'}};
-let state;
-try{
-  const stored = JSON.parse(localStorage.getItem(KEY));
-  state = stored ? {...DEFAULTS, ...stored, pipe:{...DEFAULTS.pipe, ...(stored.pipe||{})}} : DEFAULTS;
-}catch(e){ state = DEFAULTS; }
-const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+let CONTENT = null;              // {details, nodes, pipe, toggles} from the server
+let state = { days:{}, pipe:{} }; // {days, pipe} from the server
+let editing = false;
+let selected = 'silverweb';
+let pendingRetry = null;
 
 const pad = n => String(n).padStart(2,'0');
 const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -373,6 +342,101 @@ function streak(){
   return s;
 }
 
+/* ================= sync ================= */
+function setSync(mode){
+  const dot = document.getElementById('syncDot');
+  const txt = document.getElementById('syncTxt');
+  dot.classList.toggle('ok', mode === 'ok');
+  txt.textContent = mode === 'ok' ? 'Synced' : mode === 'loading' ? 'Syncing' : 'Offline';
+}
+
+async function api(path, opts={}){
+  const headers = {'Content-Type':'application/json','x-key': localStorage.getItem(KEY_STORE) || '', ...(opts.headers||{})};
+  const res = await fetch(path, {...opts, headers});
+  if(res.status === 401){ showUnlock(); throw {code:401}; }
+  if(!res.ok) throw {code:res.status};
+  return res.json();
+}
+
+async function push(path, body){
+  try{
+    await api(path, {method:'PUT', body: JSON.stringify(body)});
+    setSync('ok');
+  }catch(e){
+    if(e && e.code === 401){ pendingRetry = () => push(path, body); }
+    else setSync('offline');
+  }
+}
+const pushDay = (d, arr) => push('/api/days/' + d, arr);
+const pushPipe = () => push('/api/pipe', state.pipe);
+const pushContent = () => push('/api/content', CONTENT);
+
+const saveCache = () => {
+  try{ localStorage.setItem(CACHE, JSON.stringify({content: CONTENT, state})); }catch(e){}
+};
+
+function showUnlock(){
+  const u = document.getElementById('unlock');
+  if(!u.classList.contains('show')){
+    u.classList.add('show');
+    document.getElementById('keyInput').focus();
+  }
+}
+document.getElementById('keySave').addEventListener('click', () => {
+  const v = document.getElementById('keyInput').value.trim();
+  if(!v) return;
+  localStorage.setItem(KEY_STORE, v);
+  document.getElementById('unlock').classList.remove('show');
+  if(pendingRetry){ const f = pendingRetry; pendingRetry = null; f(); }
+});
+document.getElementById('keyInput').addEventListener('keydown', e => {
+  if(e.key === 'Enter') document.getElementById('keySave').click();
+});
+
+/* ================= boot ================= */
+async function boot(){
+  setSync('loading');
+  try{
+    const [content, st] = await Promise.all([api('/api/content'), api('/api/state')]);
+    CONTENT = content;
+    state = { days: st.days || {}, pipe: st.pipe || {} };
+    saveCache();
+    setSync('ok');
+  }catch(e){
+    let cached = null;
+    try{ cached = JSON.parse(localStorage.getItem(CACHE)); }catch(_){}
+    if(cached && cached.content){
+      CONTENT = cached.content;
+      state = cached.state || {days:{}, pipe:{}};
+      setSync('offline');
+    }else{
+      setSync('offline');
+      renderBootError();
+      return;
+    }
+  }
+  if(!CONTENT.details[selected]){
+    selected = (CONTENT.nodes.find(n => n.ring === 1) || CONTENT.nodes[0] || {}).id;
+  }
+  renderOrbit();
+  renderDetail();
+  renderToday();
+  renderPipeline();
+}
+
+function renderBootError(){
+  document.getElementById('detail').innerHTML =
+    `<div class="label">Connection</div>
+     <h2>Couldn’t reach the server</h2>
+     <span class="next"><b>What happened</b><span>The page didn’t load from the server and has no local copy yet.</span></span>
+     <ul><li>Check your connection, then try again.</li><li>Make sure you’re on the hosted URL, not a local file.</li></ul>
+     <button class="btn" id="retryBtn">Try again</button>`;
+  document.getElementById('retryBtn').addEventListener('click', boot);
+  document.getElementById('toggles').innerHTML = '';
+  document.getElementById('rows').innerHTML = '';
+  document.getElementById('pips').innerHTML = '';
+}
+
 /* ================= orbit ================= */
 const svg = document.getElementById('orbit');
 const NS = 'http://www.w3.org/2000/svg';
@@ -382,9 +446,9 @@ const el = (tag, attrs) => {
   for(const k in attrs) e.setAttribute(k, attrs[k]);
   return e;
 };
+const deg = a => a * Math.PI / 180;
 
 [R[1],R[2],R[3]].forEach((r,i) => svg.appendChild(el('circle',{cx:CX, cy:CY, r:r, class:'ring r'+(i+1)})));
-
 const legend = el('g',{class:'legend'});
 [['Sprint · 90 days','var(--accent)'],['Systems · defaults','var(--fg-2)'],['Parked · minimums','var(--fg-4)']]
   .forEach(([label,color],i) => {
@@ -393,7 +457,6 @@ const legend = el('g',{class:'legend'});
     const t = el('text',{x:773, y:y}); t.textContent = label; legend.appendChild(t);
   });
 svg.appendChild(legend);
-
 svg.appendChild(el('path',{
   d:'M 500 348 L 504.5 366 L 513 370.5 L 504.5 375 L 500 393 L 495.5 375 L 487 370.5 L 495.5 366 Z',
   fill:'var(--accent)'
@@ -402,17 +465,13 @@ const ct = el('text',{x:CX, y:426, class:'center-text'}); ct.textContent='I keep
 const ct2 = el('text',{x:CX, y:447, class:'center-text'}); ct2.textContent='to myself.'; svg.appendChild(ct2);
 const cs = el('text',{x:CX, y:472, class:'center-sub'}); cs.textContent='the north star'; svg.appendChild(cs);
 
-const deg = a => a * Math.PI / 180;
-let selected = 'silverweb';
-
 function renderOrbit(){
   svg.querySelectorAll('g.node').forEach(n => n.remove());
-  NODES.forEach(n => {
+  CONTENT.nodes.forEach(n => {
     const r = R[n.ring], a = deg(n.angle);
     const x = CX + r*Math.cos(a), y = CY + r*Math.sin(a);
     const g = el('g',{class:'node' + (n.ring===3 ? ' parked' : ''), 'data-id':n.id, tabindex:0,
       role:'button', 'aria-label':`${n.name} — ${n.sub}`, 'aria-pressed': selected===n.id});
-
     if(selected === n.id){
       g.appendChild(el('circle',{cx:x, cy:y, r:(n.ring===1?15:12), fill:'none', stroke:'var(--accent)', 'stroke-width':1.5}));
     }
@@ -422,7 +481,6 @@ function renderOrbit(){
     else if(n.ring===2){ dot.setAttribute('fill','var(--raised)'); dot.setAttribute('stroke','var(--fg-2)'); dot.setAttribute('stroke-width','1.5'); }
     else { dot.setAttribute('fill','var(--raised)'); dot.setAttribute('stroke','var(--fg-4)'); dot.setAttribute('stroke-width','1.3'); }
     g.appendChild(dot);
-
     const lr = r + (n.ring===1 ? 30 : 24);
     const lx = CX + lr*Math.cos(a), ly = CY + lr*Math.sin(a);
     const cos = Math.cos(a), sin = Math.sin(a);
@@ -431,7 +489,6 @@ function renderOrbit(){
     const name = el('text',{x:lx, y:ly+dy, 'text-anchor':anchor, class:'nname'}); name.textContent = n.name;
     const sub  = el('text',{x:lx, y:ly+dy+14, 'text-anchor':anchor, class:'nsub'}); sub.textContent = n.sub;
     g.appendChild(name); g.appendChild(sub);
-
     g.addEventListener('click', () => { selected = n.id; renderOrbit(); renderDetail(); });
     g.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); selected = n.id; renderOrbit(); renderDetail(); }});
     svg.appendChild(g);
@@ -440,16 +497,41 @@ function renderOrbit(){
 
 /* ================= detail ================= */
 function renderDetail(){
-  const d = DETAILS[selected];
-  document.getElementById('detail').innerHTML =
-    `<div class="label">${d.ring}</div>
-     <h2>${d.title}</h2>
+  if(!CONTENT) return;
+  const d = CONTENT.details[selected];
+  const box = document.getElementById('detail');
+
+  if(editing && d){
+    box.innerHTML =
+      `<div class="label">${esc(d.ring)}</div>
+       <div class="field" style="margin-top:12px"><span class="flabel">Title</span>
+         <input id="ed-title" type="text" value="${esc(d.title)}"></div>
+       <div class="field"><span class="flabel">Next move</span>
+         <textarea id="ed-next" rows="3">${esc(d.next)}</textarea></div>
+       <div class="field"><span class="flabel">Bullets — one per line</span>
+         <textarea id="ed-bullets" rows="5">${esc(d.bullets.join('\n'))}</textarea></div>
+       <button class="btn primary" id="ed-save">Save card</button>`;
+    document.getElementById('ed-save').addEventListener('click', () => {
+      d.title = document.getElementById('ed-title').value.trim() || d.title;
+      d.next = document.getElementById('ed-next').value.trim();
+      d.bullets = document.getElementById('ed-bullets').value.split('\n').map(s => s.trim()).filter(Boolean);
+      saveCache();
+      pushContent();
+      renderDetail();
+    });
+    return;
+  }
+
+  box.innerHTML =
+    `<div class="label">${esc(d.ring)}</div>
+     <h2>${esc(d.title)}</h2>
      <span class="next"><b>Next move</b><span>${d.next}</span></span>
      <ul>${d.bullets.map(b => `<li>${b}</li>`).join('')}</ul>`;
 }
 
 /* ================= today ================= */
 function renderToday(){
+  if(!CONTENT) return;
   const now = new Date();
   document.getElementById('todayDate').textContent =
     now.toLocaleDateString('en-US',{weekday:'long', month:'long', day:'numeric'});
@@ -457,13 +539,16 @@ function renderToday(){
   const wrap = document.getElementById('toggles');
   wrap.innerHTML = '';
   const arr = dayArr(todayKey());
-  TOGGLES.forEach((t,i) => {
+  CONTENT.toggles.forEach((t,i) => {
     const b = document.createElement('button');
     b.className = 'tg'; b.type = 'button'; b.setAttribute('aria-pressed', arr[i]);
-    b.innerHTML = `<span class="box"></span><span><div class="t-name">${t.name}</div><div class="t-sub">${t.sub}</div></span>`;
+    b.innerHTML = `<span class="box"></span><span><div class="t-name">${esc(t.name)}</div><div class="t-sub">${esc(t.sub)}</div></span>`;
     b.addEventListener('click', () => {
       const a = dayArr(todayKey()); a[i] = !a[i];
-      state.days[todayKey()] = a; save(); renderToday();
+      state.days[todayKey()] = a;
+      saveCache();
+      renderToday();
+      pushDay(todayKey(), a);
     });
     wrap.appendChild(b);
   });
@@ -487,22 +572,84 @@ function renderToday(){
 }
 
 /* ================= pipeline ================= */
+const STATUSES = ['waiting','active','done'];
+const STATUS_LABEL = {waiting:'Waiting', active:'In motion', done:'Done'};
+
 function renderPipeline(){
+  if(!CONTENT) return;
   const rows = document.getElementById('rows');
+  document.getElementById('pipeHint').textContent = editing ? 'Editing' : 'Click to advance';
   rows.innerHTML = '';
-  PIPE.forEach(p => {
+
+  if(editing){
+    CONTENT.pipe.forEach(p => {
+      const st = state.pipe[p.id] || 'waiting';
+      const row = document.createElement('div');
+      row.className = 'ed-row';
+      row.innerHTML =
+        `<div class="ed-row-top">
+           <input class="ed-name" data-id="${esc(p.id)}" type="text" value="${esc(p.name)}" aria-label="Name">
+           <select class="ed-status" data-id="${esc(p.id)}" aria-label="Status">
+             ${STATUSES.map(s => `<option value="${s}" ${s===st?'selected':''}>${STATUS_LABEL[s]}</option>`).join('')}
+           </select>
+           <button class="btn danger ed-rm" data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button>
+         </div>
+         <input class="ed-note" data-id="${esc(p.id)}" type="text" value="${esc(p.note)}" aria-label="Note">`;
+      rows.appendChild(row);
+    });
+    const add = document.createElement('div');
+    add.className = 'add-row';
+    add.innerHTML = `<button class="btn" id="ed-add">Add item</button>`;
+    rows.appendChild(add);
+    document.getElementById('ed-add').addEventListener('click', () => {
+      const id = 'c' + Date.now();
+      CONTENT.pipe.push({id, name:'New item', note:''});
+      state.pipe[id] = 'waiting';
+      saveCache();
+      pushContent();
+      pushPipe();
+      renderPipeline();
+    });
+    rows.querySelectorAll('.ed-name').forEach(inp => inp.addEventListener('change', () => {
+      const p = CONTENT.pipe.find(x => x.id === inp.dataset.id);
+      if(!p) return;
+      p.name = inp.value.trim() || p.name;
+      saveCache(); pushContent();
+    }));
+    rows.querySelectorAll('.ed-note').forEach(inp => inp.addEventListener('change', () => {
+      const p = CONTENT.pipe.find(x => x.id === inp.dataset.id);
+      if(!p) return;
+      p.note = inp.value.trim();
+      saveCache(); pushContent();
+    }));
+    rows.querySelectorAll('.ed-status').forEach(sel => sel.addEventListener('change', () => {
+      state.pipe[sel.dataset.id] = sel.value;
+      saveCache(); pushPipe();
+    }));
+    rows.querySelectorAll('.ed-rm').forEach(btn => btn.addEventListener('click', () => {
+      CONTENT.pipe = CONTENT.pipe.filter(x => x.id !== btn.dataset.id);
+      delete state.pipe[btn.dataset.id];
+      saveCache(); pushContent(); pushPipe();
+      renderPipeline();
+    }));
+    return;
+  }
+
+  CONTENT.pipe.forEach(p => {
     const st = state.pipe[p.id] || 'waiting';
     const row = document.createElement('div');
     row.className = 'row';
     row.setAttribute('role','button'); row.setAttribute('tabindex','0');
     row.setAttribute('aria-label',`${p.name} — ${STATUS_LABEL[st]}. Click to advance.`);
     row.innerHTML =
-      `<div><div class="r-name">${p.name}</div><div class="r-note">${p.note}</div></div>
+      `<div><div class="r-name">${esc(p.name)}</div><div class="r-note">${esc(p.note)}</div></div>
        <span class="chip ${st}">${STATUS_LABEL[st]}</span>`;
     const advance = () => {
       const cur = state.pipe[p.id] || 'waiting';
       state.pipe[p.id] = STATUSES[(STATUSES.indexOf(cur)+1) % STATUSES.length];
-      save(); renderPipeline();
+      saveCache();
+      renderPipeline();
+      pushPipe();
     };
     row.addEventListener('click', advance);
     row.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); advance(); }});
@@ -510,10 +657,17 @@ function renderPipeline(){
   });
 }
 
-renderOrbit();
-renderDetail();
-renderToday();
-renderPipeline();
+/* ================= edit toggle ================= */
+document.getElementById('editBtn').addEventListener('click', () => {
+  editing = !editing;
+  const btn = document.getElementById('editBtn');
+  btn.textContent = editing ? 'Done' : 'Edit';
+  btn.setAttribute('aria-pressed', editing);
+  renderDetail();
+  renderPipeline();
+});
+
+boot();
 </script>
 </body>
 </html>
